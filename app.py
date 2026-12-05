@@ -1,5 +1,4 @@
 import re
-from collections import Counter
 
 import streamlit as st
 from docx import Document
@@ -22,7 +21,14 @@ def extract_text(uploaded_file):
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     if name.endswith(".docx"):
         doc = Document(uploaded_file)
-        return "\n".join(p.text for p in doc.paragraphs)
+        paragraph_text = [p.text for p in doc.paragraphs]
+        table_text = [
+            cell.text
+            for table in doc.tables
+            for row in table.rows
+            for cell in row.cells
+        ]
+        return "\n".join(paragraph_text + table_text)
     raise ValueError("Please upload a PDF or DOCX file.")
 
 def normalize(text):
